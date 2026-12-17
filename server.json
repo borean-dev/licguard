@@ -11,8 +11,9 @@
   },
   "packages": [
     {
-      "registryType": "oci",
-      "identifier": "ghcr.io/borean-dev/licguard:1.0.0",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/borean-dev/licguard/releases/download/v1.0.0/licguard-1.0.0.mcpb",
+      "fileSha256": "f957171cf14891e86193bb80f5d944bee0f7e52c14872588cf1e46dc226f6269",
       "transport": {
         "type": "stdio"
       }

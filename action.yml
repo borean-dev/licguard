@@ -1,0 +1,42 @@
+name: LicGuard license gate
+description: Trace copyleft dependencies, annotate pull requests and enforce an SPDX policy.
+branding:
+  icon: shield
+  color: green
+inputs:
+  lockfile:
+    description: Path relative to the checked out repository
+    default: package-lock.json
+  policy:
+    description: Local policy preset or JSON file
+    default: commercial-strict
+  project:
+    description: Use a saved Pro or Team project policy instead of the local policy
+  api-key:
+    description: LicGuard CI key for workspace scans
+  url:
+    description: LicGuard server origin for workspace scans
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: '1.3.13'
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        LOCKFILE: ${{ inputs.lockfile }}
+        POLICY: ${{ inputs.policy }}
+        PROJECT: ${{ inputs.project }}
+        LICGUARD_API_KEY: ${{ inputs.api-key }}
+        LICGUARD_URL: ${{ inputs.url }}
+      run: |
+        set -eu
+        if [[ -n "$PROJECT" ]]; then
+          flags=(--project "$PROJECT")
+        elif [[ "$POLICY" == *.json ]]; then
+          flags=(--policy "$GITHUB_WORKSPACE/$POLICY")
+        else
+          flags=(--policy "$POLICY")
+        fi
+        bun --no-env-file src/cli.ts scan "$GITHUB_WORKSPACE/$LOCKFILE" "${flags[@]}" --format annotations --summary "$GITHUB_STEP_SUMMARY"
